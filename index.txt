@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Khata — cash & UPI money tracker</title>
+<style>
+  :root{
+    --paper:#F6F0E0;
+    --paper-2:#EEE4CB;
+    --paper-3:#FFFCF4;
+    --ink:#2B241C;
+    --ink-soft:#6B6152;
+    --rule:#D3C7A8;
+    --cash:#8A6A22;
+    --cash-bg:#F0E2B8;
+    --cash-text:#5C4415;
+    --upi:#2E5A73;
+    --upi-bg:#D9E7EC;
+    --upi-text:#1E3E4F;
+    --income:#3F7D4A;
+    --income-bg:#DDEEDD;
+    --income-text:#245530;
+    --expense:#B5432F;
+    --expense-bg:#F5DED6;
+    --expense-text:#7A2C1C;
+    --danger:#9A3B32;
+    --danger-bg:#F3DDD9;
+    --cat0:#B5651D;
+    --cat1:#4C6B8A;
+    --cat2:#6B8E4E;
+    --cat3:#8A3B5D;
+    --cat4:#C9A227;
+    --cat5:#5C4B8A;
+    --cat6:#3E8E7E;
+    --cat7:#8A8A8A;
+    --shadow:0 1px 3px rgba(43,36,28,0.08), 0 1px 2px rgba(43,36,28,0.06);
+    --shadow-lift:0 4px 14px rgba(43,36,28,0.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#1B1712;
+      --paper-2:#241F18;
+      --paper-3:#2C2620;
+      --ink:#EDE6D6;
+      --ink-soft:#A79C86;
+      --rule:#4A4132;
+      --cash:#D8B65A;
+      --cash-bg:#3A3018;
+      --cash-text:#E9CE87;
+      --upi:#7FB2CC;
+      --upi-bg:#1E333D;
+      --upi-text:#AEDBEE;
+      --income:#7FC98A;
+      --income-bg:#1E3A22;
+      --income-text:#B7E3BE;
+      --expense:#E08A72;
+      --expense-bg:#3A241D;
+      --expense-text:#F0BBA9;
+      --danger:#D98A80;
+      --danger-bg:#3D2420;
+      --cat0:#D68B4A;
+      --cat1:#82A6C9;
+      --cat2:#9BC178;
+      --cat3:#C179A0;
+      --cat4:#E3C359;
+      --cat5:#9E8ED0;
+      --cat6:#6FC2AF;
+      --cat7:#ADADAD;
+      --shadow:0 1px 3px rgba(0,0,0,0.3), 0 1px 2px rgba(0,0,0,0.24);
+      --shadow-lift:0 4px 16px rgba(0,0,0,0.35);
+    }
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:Georgia, 'Times New Roman', serif;
+  }
+  .wrap{max-width:660px;margin:0 auto;padding:28px 20px 60px;}
+
+  .cover{
+    border:1px solid var(--rule);
+    border-radius:14px;
+    padding:26px 26px 24px;
+    background:linear-gradient(155deg, var(--paper-3) 0%, var(--paper-2) 100%);
+    margin-bottom:22px;
+    position:relative;
+    overflow:hidden;
+    box-shadow:var(--shadow-lift);
+  }
+  .cover::before{
+    content:"";
+    position:absolute;
+    left:16px;top:16px;bottom:16px;
+    width:2px;
+    background:repeating-linear-gradient(to bottom, var(--rule) 0 6px, transparent 6px 11px);
+    opacity:0.7;
+  }
+  .cover-inner{padding-left:22px;display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;}
+  .cover-title h1{
+    font-size:28px;
+    margin:0 0 4px;
+    letter-spacing:0.5px;
+    font-weight:normal;
+  }
+  .cover-title p{
+    margin:0;
+    font-size:13px;
+    color:var(--ink-soft);
+    font-family:'Courier New', monospace;
+    letter-spacing:0.3px;
+  }
+  .cover-net{text-align:right;}
+  .cover-net .label{
+    font-family:'Courier New', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+  }
+  .cover-net .value{
+    font-family:'Courier New', monospace;
+    font-size:30px;
+    font-weight:bold;
+  }
+  .cover-net .value.positive{color:var(--income-text);}
+  .cover-net .value.negative{color:var(--expense-text);}
+
+  .summary{
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:10px;
+    margin-bottom:22px;
+  }
+  @media (min-width:480px){
+    .summary{grid-template-columns:repeat(4, 1fr);}
+  }
+  .metric{
+    border:1px solid var(--rule);
+    border-radius:10px;
+    padding:13px 10px;
+    background:var(--paper-3);
+    text-align:center;
+    box-shadow:var(--shadow);
+  }
+  .metric .label{
+    font-family:'Courier New', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.8px;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  .metric .value{
+    font-family:'Courier New', monospace;
+    font-size:19px;
+    font-weight:bold;
+  }
+  .metric.income .value{color:var(--income-text);}
+  .metric.expense .value{color:var(--expense-text);}
+  .metric.cash .value{color:var(--cash-text);}
+  .metric.upi .value{color:var(--upi-text);}
+
+  .panel{
+    border:1px solid var(--rule);
+    border-radius:12px;
+    background:var(--paper-2);
+    padding:18px 20px;
+    margin-bottom:20px;
+    box-shadow:var(--shadow);
+  }
+  .panel h2{
+    font-size:15px;
+    margin:0 0 14px;
+    font-weight:normal;
+    letter-spacing:0.4px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    font-family:'Courier New', monospace;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .panel h2 .dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+
+  .balances-row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  @media (max-width:520px){ .balances-row{grid-template-columns:1fr;} }
+  .balance-col label{margin-bottom:6px;}
+  .balance-col-inner{display:flex;gap:8px;flex-wrap:wrap;}
+
+  label{font-size:12px;color:var(--ink-soft);display:block;margin-bottom:4px;font-family:'Courier New', monospace;}
+  input, select, textarea, button{
+    font-family:inherit;
+    font-size:14px;
+    border:1px solid var(--rule);
+    border-radius:7px;
+    background:var(--paper-3);
+    color:var(--ink);
+    padding:8px 10px;
+    transition:border-color 0.15s ease;
+  }
+  input:focus, select:focus, textarea:focus{outline:none;border-color:var(--upi);box-shadow:0 0 0 2px var(--upi-bg);}
+
+  .form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-bottom:12px;
+  }
+  .form-grid .full{grid-column:1 / -1;}
+
+  .toggle-row{display:flex;gap:8px;}
+  .toggle-btn{
+    flex:1;
+    padding:9px;
+    text-align:center;
+    cursor:pointer;
+    border:1px solid var(--rule);
+    border-radius:7px;
+    background:var(--paper-3);
+    font-family:'Courier New', monospace;
+    font-size:13px;
+    user-select:none;
+    transition:all 0.15s ease;
+  }
+  .toggle-btn.active.cash{background:var(--cash-bg);border-color:var(--cash);color:var(--cash-text);font-weight:bold;}
+  .toggle-btn.active.upi{background:var(--upi-bg);border-color:var(--upi);color:var(--upi-text);font-weight:bold;}
+  .toggle-btn.active.income{background:var(--income-bg);border-color:var(--income);color:var(--income-text);font-weight:bold;}
+  .toggle-btn.active.expense{background:var(--expense-bg);border-color:var(--expense);color:var(--expense-text);font-weight:bold;}
+
+  .recurring-fields{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:2px;
+    padding-top:12px;
+    border-top:1px dashed var(--rule);
+  }
+  .recurring-check{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:4px;
+    font-family:'Courier New', monospace;
+    font-size:13px;
+    color:var(--ink);
+  }
+  .recurring-check input{width:auto;padding:0;accent-color:var(--upi);}
+
+  .add-btn{
+    width:100%;
+    padding:12px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    font-size:14px;
+    letter-spacing:0.4px;
+    transition:opacity 0.15s ease, transform 0.1s ease;
+  }
+  .add-btn:active{opacity:0.85;transform:scale(0.99);}
+  .add-btn.small{width:auto;padding:8px 16px;}
+
+  .filter-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:10px;
+    flex-wrap:wrap;
+  }
+  .filter-btn{
+    padding:6px 14px;
+    border:1px solid var(--rule);
+    border-radius:20px;
+    background:var(--paper-3);
+    cursor:pointer;
+    font-size:12px;
+    font-family:'Courier New', monospace;
+    color:var(--ink-soft);
+    transition:all 0.15s ease;
+  }
+  .filter-btn.active{background:var(--ink);color:var(--paper);border-color:var(--ink);}
+
+  .day-group{margin-bottom:6px;}
+  .day-label{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    gap:8px;
+    font-family:'Courier New', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    padding:10px 2px 6px;
+    border-bottom:1px dashed var(--rule);
+  }
+  .day-label .day-date{white-space:nowrap;}
+  .day-label .day-stats{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+    justify-content:flex-end;
+  }
+  .day-label .day-spent{white-space:nowrap;}
+
+  .entry-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 8px;
+    border-bottom:1px dashed var(--rule);
+    border-left:3px solid transparent;
+    border-radius:4px;
+    transition:background 0.15s ease;
+  }
+  .entry-row:hover{background:var(--paper-3);}
+  .entry-row.income{border-left-color:var(--income);}
+  .entry-row.expense{border-left-color:var(--expense);}
+  .entry-main{flex:1;min-width:0;}
+  .entry-cat{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .entry-arrow{font-weight:bold;font-family:'Courier New', monospace;}
+  .entry-arrow.income{color:var(--income-text);}
+  .entry-arrow.expense{color:var(--expense-text);}
+  .entry-note{font-size:12px;color:var(--ink-soft);margin-top:2px;}
+  .tag{
+    font-family:'Courier New', monospace;
+    font-size:10px;
+    padding:2px 7px;
+    border-radius:10px;
+    letter-spacing:0.5px;
+    white-space:nowrap;
+  }
+  .tag.cash{background:var(--cash-bg);color:var(--cash-text);}
+  .tag.upi{background:var(--upi-bg);color:var(--upi-text);}
+  .tag.recurring{background:var(--paper);color:var(--ink-soft);border:1px solid var(--rule);}
+  .entry-amount{
+    font-family:'Courier New', monospace;
+    font-size:14px;
+    font-weight:bold;
+    min-width:90px;
+    text-align:right;
+  }
+  .entry-amount.income{color:var(--income-text);}
+  .entry-amount.expense{color:var(--expense-text);}
+  .del-btn{
+    background:none;
+    border:none;
+    color:var(--danger);
+    cursor:pointer;
+    font-size:16px;
+    padding:2px 4px;
+    line-height:1;
+  }
+
+  .rec-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:11px 8px;
+    border-bottom:1px dashed var(--rule);
+    border-radius:4px;
+  }
+  .rec-item:last-child{border-bottom:none;}
+  .rec-main{flex:1;min-width:0;}
+  .rec-title{font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .rec-sub{font-size:12px;color:var(--ink-soft);margin-top:2px;font-family:'Courier New', monospace;}
+  .rec-amount{font-family:'Courier New', monospace;font-weight:bold;font-size:14px;min-width:90px;text-align:right;}
+  .rec-actions{display:flex;gap:6px;align-items:center;}
+  .pause-btn{
+    background:none;border:1px solid var(--rule);border-radius:6px;
+    padding:4px 10px;font-size:11px;font-family:'Courier New', monospace;cursor:pointer;color:var(--ink-soft);
+  }
+  .pause-btn.inactive{opacity:0.55;}
+
+  .month-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    padding:10px 2px;
+    border-bottom:1px dashed var(--rule);
+    flex-wrap:wrap;
+  }
+  .month-row:last-child{border-bottom:none;}
+  .month-label{font-size:14px;}
+  .month-breakdown{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-family:'Courier New', monospace;
+    font-size:12px;
+    flex-wrap:wrap;
+  }
+  .month-net{font-weight:bold;min-width:75px;text-align:right;}
+  .month-net.positive{color:var(--income-text);}
+  .month-net.negative{color:var(--expense-text);}
+
+  .pie-row{
+    display:flex;
+    gap:20px;
+    flex-wrap:wrap;
+    justify-content:space-around;
+  }
+  .pie-block{
+    flex:1;
+    min-width:170px;
+    text-align:center;
+  }
+  .pie-title{
+    font-family:'Courier New', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.6px;
+    color:var(--ink-soft);
+    margin-bottom:10px;
+  }
+  .pie-svg{width:150px;height:150px;filter:drop-shadow(var(--shadow));}
+  .legend{text-align:left;margin-top:12px;}
+  .legend-item{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    font-family:'Courier New', monospace;
+    font-size:12px;
+    padding:3px 0;
+  }
+  .legend-swatch{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+  .legend-label{flex:1;color:var(--ink);}
+  .legend-value{font-weight:bold;white-space:nowrap;}
+
+  .empty{
+    text-align:center;
+    padding:26px 10px;
+    color:var(--ink-soft);
+    font-size:13px;
+    font-family:'Courier New', monospace;
+  }
+  .status{
+    font-family:'Courier New', monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+    text-align:center;
+    margin-top:6px;
+    min-height:14px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="cover">
+    <div class="cover-inner">
+      <div class="cover-title">
+        <h1>Ledger</h1>
+        <p>income, expenses, cash &amp; UPI — tracked line by line</p>
+      </div>
+      <div class="cover-net">
+        <div class="label">Net balance</div>
+        <div class="value" id="netBalance">₹0</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div class="metric income">
+      <div class="label">Income</div>
+      <div class="value" id="totalIncome">₹0</div>
+    </div>
+    <div class="metric expense">
+      <div class="label">Expense</div>
+      <div class="value" id="totalExpense">₹0</div>
+    </div>
+    <div class="metric cash">
+      <div class="label">Cash balance</div>
+      <div class="value" id="cashBalanceValue">—</div>
+    </div>
+    <div class="metric upi">
+      <div class="label">UPI balance</div>
+      <div class="value" id="upiBalanceValue">—</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="dot" style="background:var(--cash)"></span>Starting balances</h2>
+    <div class="balances-row">
+      <div class="balance-col">
+        <label for="cashHandInput">Cash you're currently holding</label>
+        <div class="balance-col-inner">
+          <input type="number" id="cashHandInput" placeholder="e.g. 2000" min="0" step="1" style="flex:1;">
+          <button class="add-btn small" id="setCashHandBtn">Save</button>
+          <button class="filter-btn" id="clearCashHandBtn">Clear</button>
+        </div>
+      </div>
+      <div class="balance-col">
+        <label for="upiBalanceInput">Balance linked to UPI</label>
+        <div class="balance-col-inner">
+          <input type="number" id="upiBalanceInput" placeholder="e.g. 5000" min="0" step="1" style="flex:1;">
+          <button class="add-btn small" id="setUpiBalanceBtn">Save</button>
+          <button class="filter-btn" id="clearUpiBalanceBtn">Clear</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="dot" style="background:var(--income)"></span>Add a transaction</h2>
+    <div class="form-grid">
+      <div class="full">
+        <label>Type</label>
+        <div class="toggle-row" id="typeToggle">
+          <div class="toggle-btn expense active" data-type="expense">Expense</div>
+          <div class="toggle-btn income" data-type="income">Income</div>
+        </div>
+      </div>
+      <div>
+        <label for="amountInput">Amount (₹)</label>
+        <input type="number" id="amountInput" placeholder="0" min="0" step="1">
+      </div>
+      <div>
+        <label for="dateInput">Date</label>
+        <input type="date" id="dateInput">
+      </div>
+      <div class="full">
+        <label>Payment method</label>
+        <div class="toggle-row" id="methodToggle">
+          <div class="toggle-btn cash active" data-method="cash">Cash</div>
+          <div class="toggle-btn upi" data-method="upi">UPI</div>
+        </div>
+      </div>
+      <div>
+        <label for="categoryInput">Category</label>
+        <select id="categoryInput"></select>
+      </div>
+      <div>
+        <label for="noteInput">Note (optional)</label>
+        <input type="text" id="noteInput" placeholder="e.g. auto to college">
+      </div>
+      <div class="full">
+        <div class="recurring-check">
+          <input type="checkbox" id="recurringCheck">
+          <label for="recurringCheck" style="margin:0;">Make this recurring</label>
+        </div>
+        <div class="recurring-fields" id="recurringFields" style="display:none;">
+          <div>
+            <label for="frequencyInput">Repeats</label>
+            <select id="frequencyInput">
+              <option value="daily">Daily</option>
+              <option value="weekly">Weekly</option>
+              <option value="monthly" selected>Monthly</option>
+            </select>
+          </div>
+          <div>
+            <label for="startDateInput">Starting from</label>
+            <input type="date" id="startDateInput">
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="add-btn" id="addBtn">Add transaction</button>
+    <div class="status" id="statusMsg"></div>
+  </div>
+
+  <div class="panel" id="recurringPanel">
+    <h2><span class="dot" style="background:var(--ink-soft)"></span>Recurring</h2>
+    <div id="recurringList"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="dot" style="background:var(--cash)"></span>Monthly summary</h2>
+    <div id="monthlyList"></div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="dot" style="background:var(--upi)"></span>Breakdown</h2>
+    <div class="pie-row">
+      <div class="pie-block">
+        <div class="pie-title">Income vs expense</div>
+        <svg class="pie-svg" id="typePieSvg" viewBox="0 0 200 200"></svg>
+        <div class="legend" id="typeLegend"></div>
+      </div>
+      <div class="pie-block">
+        <div class="pie-title">Expense by category</div>
+        <svg class="pie-svg" id="categoryPieSvg" viewBox="0 0 200 200"></svg>
+        <div class="legend" id="categoryLegend"></div>
+      </div>
+      <div class="pie-block">
+        <div class="pie-title">Expense by method</div>
+        <svg class="pie-svg" id="methodPieSvg" viewBox="0 0 200 200"></svg>
+        <div class="legend" id="methodLegend"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2><span class="dot" style="background:var(--expense)"></span>Entries</h2>
+    <div class="filter-row">
+      <div class="filter-btn active" data-typefilter="all">All</div>
+      <div class="filter-btn" data-typefilter="income">Income</div>
+      <div class="filter-btn" data-typefilter="expense">Expense</div>
+    </div>
+    <div class="filter-row">
+      <div class="filter-btn active" data-methodfilter="all">Cash + UPI</div>
+      <div class="filter-btn" data-methodfilter="cash">Cash only</div>
+      <div class="filter-btn" data-methodfilter="upi">UPI only</div>
+    </div>
+    <div id="ledgerList"></div>
+  </div>
+
+</div>
+
+<script>
+// Storage compatibility shim: uses Claude's window.storage when available
+// (inside claude.ai), and falls back to the browser's localStorage when
+// this file is hosted elsewhere (GitHub Pages, Netlify, etc). Each visitor's
+// data then lives only in their own browser.
+if(!window.storage){
+  window.storage = {
+    async get(key){
+      const v = localStorage.getItem(key);
+      if(v === null) throw new Error('not found');
+      return { key, value: v, shared: false };
+    },
+    async set(key, value){
+      localStorage.setItem(key, value);
+      return { key, value, shared: false };
+    },
+    async delete(key){
+      localStorage.removeItem(key);
+      return { key, deleted: true, shared: false };
+    },
+    async list(prefix){
+      const keys = Object.keys(localStorage).filter(k => !prefix || k.startsWith(prefix));
+      return { keys, prefix, shared: false };
+    }
+  };
+}
+
+const EXPENSE_CATEGORIES = ['Food','Transport','Stationery','Fees','Recharge','Shopping','Books','Other'];
+const INCOME_CATEGORIES = ['Pocket money','Allowance','Scholarship','Gift','Freelance','Refund','Other'];
+const CATEGORY_COLOR_VARS = ['--cat0','--cat1','--cat2','--cat3','--cat4','--cat5','--cat6','--cat7'];
+
+let entries = [];
+let recurring = [];
+let cashInHand = null;
+let upiBalance = null;
+let currentTypeFilter = 'all';
+let currentMethodFilter = 'all';
+let currentType = 'expense';
+let currentMethod = 'cash';
+
+const $ = id => document.getElementById(id);
+
+function todayStr(){
+  return new Date().toISOString().slice(0,10);
+}
+
+function genId(){
+  return Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+}
+
+function fmt(n){
+  return '₹' + Math.round(n).toLocaleString('en-IN');
+}
+
+function escapeHtml(str){
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+function addInterval(dateStr, frequency){
+  const d = new Date(dateStr + 'T00:00:00');
+  if(frequency === 'daily') d.setDate(d.getDate() + 1);
+  else if(frequency === 'weekly') d.setDate(d.getDate() + 7);
+  else if(frequency === 'monthly') d.setMonth(d.getMonth() + 1);
+  return d.toISOString().slice(0,10);
+}
+
+function populateCategoryOptions(selectEl, type){
+  const list = type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+  const prev = selectEl.value;
+  selectEl.innerHTML = list.map(c => `<option>${c}</option>`).join('');
+  if(list.includes(prev)) selectEl.value = prev;
+}
+
+async function loadData(){
+  try{
+    const e = await window.storage.get('entries');
+    entries = e && e.value ? JSON.parse(e.value) : [];
+  }catch(err){ entries = []; }
+  try{
+    const r = await window.storage.get('recurring');
+    recurring = r && r.value ? JSON.parse(r.value) : [];
+  }catch(err){ recurring = []; }
+  try{
+    const c = await window.storage.get('cash-in-hand');
+    cashInHand = c && c.value ? JSON.parse(c.value) : null;
+  }catch(err){ cashInHand = null; }
+  try{
+    const u = await window.storage.get('upi-balance');
+    upiBalance = u && u.value ? JSON.parse(u.value) : null;
+  }catch(err){ upiBalance = null; }
+
+  const generated = generateRecurringEntries();
+  if(generated){
+    await saveEntries();
+    await saveRecurring();
+  }
+
+  $('dateInput').value = todayStr();
+  $('startDateInput').value = todayStr();
+  if(cashInHand !== null && cashInHand !== undefined) $('cashHandInput').value = cashInHand;
+  if(upiBalance !== null && upiBalance !== undefined) $('upiBalanceInput').value = upiBalance;
+
+  populateCategoryOptions($('categoryInput'), currentType);
+  render();
+}
+
+function generateRecurringEntries(){
+  const today = todayStr();
+  let changed = false;
+  recurring.forEach(r => {
+    if(!r.active) return;
+    let cursor = r.lastGeneratedDate ? addInterval(r.lastGeneratedDate, r.frequency) : r.startDate;
+    let safety = 0;
+    while(cursor <= today && safety < 500){
+      entries.push({
+        id: genId(),
+        type: r.type,
+        method: r.method,
+        amount: r.amount,
+        category: r.category,
+        note: r.note,
+        date: cursor,
+        recurringId: r.id
+      });
+      r.lastGeneratedDate = cursor;
+      changed = true;
+      cursor = addInterval(cursor, r.frequency);
+      safety++;
+    }
+  });
+  return changed;
+}
+
+async function saveEntries(){
+  try{ await window.storage.set('entries', JSON.stringify(entries)); }
+  catch(err){ setStatus('Could not save — try again.'); }
+}
+
+async function saveRecurring(){
+  try{ await window.storage.set('recurring', JSON.stringify(recurring)); }
+  catch(err){ setStatus('Could not save recurring items.'); }
+}
+
+async function saveCashInHand(){
+  try{ await window.storage.set('cash-in-hand', JSON.stringify(cashInHand)); }
+  catch(err){ setStatus('Could not save cash in hand.'); }
+}
+
+async function saveUpiBalance(){
+  try{ await window.storage.set('upi-balance', JSON.stringify(upiBalance)); }
+  catch(err){ setStatus('Could not save UPI balance.'); }
+}
+
+function setStatus(msg){
+  $('statusMsg').textContent = msg;
+  setTimeout(()=>{ $('statusMsg').textContent=''; }, 2200);
+}
+
+function render(){
+  const cashIncome = entries.filter(e=>e.method==='cash' && e.type==='income').reduce((s,e)=>s+e.amount,0);
+  const cashExpense = entries.filter(e=>e.method==='cash' && e.type==='expense').reduce((s,e)=>s+e.amount,0);
+  const upiIncome = entries.filter(e=>e.method==='upi' && e.type==='income').reduce((s,e)=>s+e.amount,0);
+  const upiExpense = entries.filter(e=>e.method==='upi' && e.type==='expense').reduce((s,e)=>s+e.amount,0);
+
+  const totalIncome = cashIncome + upiIncome;
+  const totalExpense = cashExpense + upiExpense;
+
+  $('totalIncome').textContent = fmt(totalIncome);
+  $('totalExpense').textContent = fmt(totalExpense);
+
+  const cashBase = cashInHand !== null && cashInHand !== undefined ? cashInHand : 0;
+  const upiBase = upiBalance !== null && upiBalance !== undefined ? upiBalance : 0;
+
+  $('cashBalanceValue').textContent = (cashInHand !== null && cashInHand !== undefined)
+    ? fmt(cashBase + cashIncome - cashExpense) : '—';
+  $('upiBalanceValue').textContent = (upiBalance !== null && upiBalance !== undefined)
+    ? fmt(upiBase + upiIncome - upiExpense) : '—';
+
+  const netBalance = (cashBase + upiBase) + totalIncome - totalExpense;
+  const netEl = $('netBalance');
+  netEl.textContent = fmt(netBalance);
+  netEl.className = 'value ' + (netBalance >= 0 ? 'positive' : 'negative');
+
+  renderRecurringList();
+  renderMonthly();
+  renderPieCharts();
+  renderList();
+}
+
+function renderRecurringList(){
+  const container = $('recurringList');
+  if(recurring.length === 0){
+    container.innerHTML = '<div class="empty">No recurring transactions set up. Check "Make this recurring" above to add one.</div>';
+    return;
+  }
+  container.innerHTML = recurring.map(r => {
+    const freqLabel = r.frequency.charAt(0).toUpperCase() + r.frequency.slice(1);
+    return `
+      <div class="rec-item">
+        <div class="rec-main">
+          <div class="rec-title">
+            <span class="entry-arrow ${r.type}">${r.type === 'income' ? '+' : '−'}</span>
+            ${escapeHtml(r.category)}
+            <span class="tag ${r.method}">${r.method.toUpperCase()}</span>
+          </div>
+          <div class="rec-sub">${freqLabel} · from ${r.startDate}${r.note ? ' · ' + escapeHtml(r.note) : ''}</div>
+        </div>
+        <div class="rec-amount ${r.type}">${fmt(r.amount)}</div>
+        <div class="rec-actions">
+          <button class="pause-btn ${r.active ? '' : 'inactive'}" data-id="${r.id}" data-action="toggle">${r.active ? 'Active' : 'Paused'}</button>
+          <button class="del-btn" data-id="${r.id}" data-action="delete" aria-label="Delete recurring item">✕</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  container.querySelectorAll('[data-action="toggle"]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      const item = recurring.find(r=>r.id===btn.dataset.id);
+      if(item){ item.active = !item.active; await saveRecurring(); render(); }
+    });
+  });
+  container.querySelectorAll('[data-action="delete"]').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      recurring = recurring.filter(r=>r.id!==btn.dataset.id);
+      await saveRecurring();
+      render();
+    });
+  });
+}
+
+function computeMonthlyTotals(){
+  const map = {};
+  entries.forEach(e=>{
+    const month = e.date.slice(0,7);
+    if(!map[month]) map[month] = {income:0, expense:0};
+    map[month][e.type] += e.amount;
+  });
+  return map;
+}
+
+function renderMonthly(){
+  const container = $('monthlyList');
+  const map = computeMonthlyTotals();
+  const months = Object.keys(map).sort((a,b)=>b.localeCompare(a));
+
+  if(months.length === 0){
+    container.innerHTML = '<div class="empty">No transactions yet.</div>';
+    return;
+  }
+
+  container.innerHTML = months.map(m=>{
+    const d = new Date(m + '-01T00:00:00');
+    const label = d.toLocaleDateString('en-IN', {month:'long', year:'numeric'});
+    const income = map[m].income;
+    const expense = map[m].expense;
+    const net = income - expense;
+    return `
+      <div class="month-row">
+        <div class="month-label">${label}</div>
+        <div class="month-breakdown">
+          <span class="tag" style="background:var(--income-bg);color:var(--income-text);">+ ${fmt(income)}</span>
+          <span class="tag" style="background:var(--expense-bg);color:var(--expense-text);">− ${fmt(expense)}</span>
+          <span class="month-net ${net >= 0 ? 'positive' : 'negative'}">${net >= 0 ? '+' : '−'}${fmt(Math.abs(net))}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function polarToCartesian(cx, cy, r, angleDeg){
+  const rad = (angleDeg - 90) * Math.PI / 180;
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) };
+}
+
+function describeSlice(cx, cy, r, startAngle, endAngle){
+  const start = polarToCartesian(cx, cy, r, endAngle);
+  const end = polarToCartesian(cx, cy, r, startAngle);
+  const largeArc = (endAngle - startAngle) <= 180 ? '0' : '1';
+  return `M ${cx} ${cy} L ${start.x.toFixed(2)} ${start.y.toFixed(2)} A ${r} ${r} 0 ${largeArc} 0 ${end.x.toFixed(2)} ${end.y.toFixed(2)} Z`;
+}
+
+function drawPie(svgId, legendId, slices){
+  const svg = $(svgId);
+  const legend = $(legendId);
+  const total = slices.reduce((s,x)=>s+x.value,0);
+
+  if(total <= 0){
+    svg.innerHTML = `<circle cx="100" cy="100" r="90" fill="var(--rule)" opacity="0.35"></circle>`;
+    legend.innerHTML = '<div class="empty" style="padding:8px 0;">Nothing to show yet.</div>';
+    return;
+  }
+
+  const nonZero = slices.filter(s=>s.value>0);
+
+  if(nonZero.length === 1){
+    svg.innerHTML = `<circle cx="100" cy="100" r="90" fill="${nonZero[0].fill}"></circle>`;
+  } else {
+    let cumulative = 0;
+    let paths = '';
+    nonZero.forEach(s=>{
+      const startAngle = (cumulative/total)*360;
+      cumulative += s.value;
+      const endAngle = (cumulative/total)*360;
+      paths += `<path d="${describeSlice(100,100,90,startAngle,endAngle)}" fill="${s.fill}"></path>`;
+    });
+    svg.innerHTML = paths;
+  }
+
+  legend.innerHTML = nonZero
+    .sort((a,b)=>b.value-a.value)
+    .map(s=>{
+      const pct = Math.round((s.value/total)*100);
+      return `
+        <div class="legend-item">
+          <span class="legend-swatch" style="background:${s.fill};"></span>
+          <span class="legend-label">${escapeHtml(s.label)}</span>
+          <span class="legend-value">${fmt(s.value)} · ${pct}%</span>
+        </div>`;
+    }).join('');
+}
+
+function renderPieCharts(){
+  const totalIncome = entries.filter(e=>e.type==='income').reduce((s,e)=>s+e.amount,0);
+  const totalExpense = entries.filter(e=>e.type==='expense').reduce((s,e)=>s+e.amount,0);
+  drawPie('typePieSvg', 'typeLegend', [
+    { label:'Income', value: totalIncome, fill:'var(--income)' },
+    { label:'Expense', value: totalExpense, fill:'var(--expense)' }
+  ]);
+
+  const catTotals = {};
+  entries.filter(e=>e.type==='expense').forEach(e=>{ catTotals[e.category] = (catTotals[e.category]||0) + e.amount; });
+  const categorySlices = EXPENSE_CATEGORIES
+    .filter(cat=>catTotals[cat])
+    .map(cat=>({ label:cat, value:catTotals[cat], fill:`var(${CATEGORY_COLOR_VARS[EXPENSE_CATEGORIES.indexOf(cat)]})` }));
+  Object.keys(catTotals).forEach(cat=>{
+    if(!EXPENSE_CATEGORIES.includes(cat)) categorySlices.push({ label:cat, value:catTotals[cat], fill:'var(--cat7)' });
+  });
+  drawPie('categoryPieSvg', 'categoryLegend', categorySlices);
+
+  const cashExpense = entries.filter(e=>e.method==='cash' && e.type==='expense').reduce((s,e)=>s+e.amount,0);
+  const upiExpense = entries.filter(e=>e.method==='upi' && e.type==='expense').reduce((s,e)=>s+e.amount,0);
+  drawPie('methodPieSvg', 'methodLegend', [
+    { label:'Cash', value: cashExpense, fill:'var(--cash)' },
+    { label:'UPI', value: upiExpense, fill:'var(--upi)' }
+  ]);
+}
+
+function computeRunningBalanceByDate(method){
+  const dates = [...new Set(entries.filter(e=>e.method===method).map(e=>e.date))].sort();
+  const map = {};
+  let running = 0;
+  dates.forEach(date=>{
+    const dayNet = entries
+      .filter(e=>e.method===method && e.date===date)
+      .reduce((s,e)=> s + (e.type==='income' ? e.amount : -e.amount), 0);
+    running += dayNet;
+    map[date] = running;
+  });
+  return map;
+}
+
+function renderList(){
+  const list = $('ledgerList');
+  let filtered = entries;
+  if(currentTypeFilter !== 'all') filtered = filtered.filter(e=>e.type===currentTypeFilter);
+  if(currentMethodFilter !== 'all') filtered = filtered.filter(e=>e.method===currentMethodFilter);
+  filtered = [...filtered].sort((a,b)=> b.date.localeCompare(a.date) || b.id.localeCompare(a.id));
+
+  if(filtered.length === 0){
+    list.innerHTML = '<div class="empty">No entries yet. Add your first one above.</div>';
+    return;
+  }
+
+  const groups = {};
+  filtered.forEach(e=>{
+    if(!groups[e.date]) groups[e.date] = [];
+    groups[e.date].push(e);
+  });
+
+  const cashRunning = computeRunningBalanceByDate('cash');
+  const upiRunning = computeRunningBalanceByDate('upi');
+  const cashBase = cashInHand !== null && cashInHand !== undefined ? cashInHand : null;
+  const upiBase = upiBalance !== null && upiBalance !== undefined ? upiBalance : null;
+
+  let html = '';
+  Object.keys(groups).sort((a,b)=>b.localeCompare(a)).forEach(date=>{
+    const d = new Date(date + 'T00:00:00');
+    const label = d.toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'});
+    const dayIncome = entries.filter(e=>e.date===date && e.type==='income').reduce((s,e)=>s+e.amount,0);
+    const dayExpense = entries.filter(e=>e.date===date && e.type==='expense').reduce((s,e)=>s+e.amount,0);
+
+    let statsHtml = `<span class="day-spent">+${fmt(dayIncome)} / −${fmt(dayExpense)}</span>`;
+    if(cashBase !== null && cashRunning[date] !== undefined){
+      statsHtml += `<span class="tag cash">CASH ${fmt(cashBase + cashRunning[date])}</span>`;
+    }
+    if(upiBase !== null && upiRunning[date] !== undefined){
+      statsHtml += `<span class="tag upi">UPI ${fmt(upiBase + upiRunning[date])}</span>`;
+    }
+
+    html += `<div class="day-group"><div class="day-label"><span class="day-date">${label}</span><span class="day-stats">${statsHtml}</span></div>`;
+    groups[date].forEach(e=>{
+      html += `
+        <div class="entry-row ${e.type}">
+          <div class="entry-main">
+            <div class="entry-cat">
+              <span class="entry-arrow ${e.type}">${e.type==='income' ? '+' : '−'}</span>
+              ${escapeHtml(e.category)}
+              <span class="tag ${e.method}">${e.method.toUpperCase()}</span>
+              ${e.recurringId ? '<span class="tag recurring">RECURRING</span>' : ''}
+            </div>
+            ${e.note ? `<div class="entry-note">${escapeHtml(e.note)}</div>` : ''}
+          </div>
+          <div class="entry-amount ${e.type}">${fmt(e.amount)}</div>
+          <button class="del-btn" data-id="${e.id}" aria-label="Delete entry">✕</button>
+        </div>`;
+    });
+    html += '</div>';
+  });
+  list.innerHTML = html;
+
+  list.querySelectorAll('.del-btn').forEach(btn=>{
+    btn.addEventListener('click', async ()=>{
+      entries = entries.filter(e=>e.id !== btn.dataset.id);
+      await saveEntries();
+      render();
+    });
+  });
+}
+
+document.querySelectorAll('#typeToggle .toggle-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#typeToggle .toggle-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentType = btn.dataset.type;
+    populateCategoryOptions($('categoryInput'), currentType);
+  });
+});
+
+document.querySelectorAll('#methodToggle .toggle-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#methodToggle .toggle-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMethod = btn.dataset.method;
+  });
+});
+
+document.querySelectorAll('[data-typefilter]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-typefilter]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTypeFilter = btn.dataset.typefilter;
+    renderList();
+  });
+});
+
+document.querySelectorAll('[data-methodfilter]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('[data-methodfilter]').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentMethodFilter = btn.dataset.methodfilter;
+    renderList();
+  });
+});
+
+$('recurringCheck').addEventListener('change', (e)=>{
+  $('recurringFields').style.display = e.target.checked ? 'grid' : 'none';
+});
+
+$('addBtn').addEventListener('click', async ()=>{
+  const amount = parseFloat($('amountInput').value);
+  const date = $('dateInput').value || todayStr();
+  const category = $('categoryInput').value;
+  const note = $('noteInput').value.trim();
+  const isRecurring = $('recurringCheck').checked;
+
+  if(!amount || amount <= 0){
+    setStatus('Enter a valid amount.');
+    return;
+  }
+
+  if(isRecurring){
+    const frequency = $('frequencyInput').value;
+    const startDate = $('startDateInput').value || date;
+    const recItem = {
+      id: genId(),
+      type: currentType,
+      method: currentMethod,
+      amount, category, note,
+      frequency, startDate,
+      active: true,
+      lastGeneratedDate: null
+    };
+    recurring.push(recItem);
+    generateRecurringEntries();
+    await saveEntries();
+    await saveRecurring();
+    setStatus('Recurring transaction added.');
+  } else {
+    entries.push({ id: genId(), type: currentType, method: currentMethod, amount, category, note, date });
+    await saveEntries();
+    setStatus('Transaction added.');
+  }
+
+  $('amountInput').value = '';
+  $('noteInput').value = '';
+  $('recurringCheck').checked = false;
+  $('recurringFields').style.display = 'none';
+  render();
+});
+
+$('setCashHandBtn').addEventListener('click', async ()=>{
+  const val = parseFloat($('cashHandInput').value);
+  if(isNaN(val) || val < 0){ setStatus('Enter a valid amount.'); return; }
+  cashInHand = val;
+  await saveCashInHand();
+  setStatus('Cash in hand saved.');
+  render();
+});
+
+$('clearCashHandBtn').addEventListener('click', async ()=>{
+  cashInHand = null;
+  $('cashHandInput').value = '';
+  await saveCashInHand();
+  setStatus('Cash in hand cleared.');
+  render();
+});
+
+$('setUpiBalanceBtn').addEventListener('click', async ()=>{
+  const val = parseFloat($('upiBalanceInput').value);
+  if(isNaN(val) || val < 0){ setStatus('Enter a valid amount.'); return; }
+  upiBalance = val;
+  await saveUpiBalance();
+  setStatus('UPI balance saved.');
+  render();
+});
+
+$('clearUpiBalanceBtn').addEventListener('click', async ()=>{
+  upiBalance = null;
+  $('upiBalanceInput').value = '';
+  await saveUpiBalance();
+  setStatus('UPI balance cleared.');
+  render();
+});
+
+loadData();
+</script>
+</body>
+</html>
