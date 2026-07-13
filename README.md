@@ -1,0 +1,4 @@
+Khata is a lightweight, browser-based expense tracker built specifically for students managing money across both cash and UPI. Unlike most expense apps that assume a single payment source, Khata tracks cash and UPI spending separately, giving a clear picture of exactly how much is held in each form and where it's being spent.
+The app separates income and expenses — covering sources like pocket money, scholarships, and freelance earnings alongside daily spending — and maintains a live net balance across both cash and UPI. It supports recurring transactions for fixed costs such as rent, subscriptions, or monthly allowances, so these don't need to be logged manually each time. Monthly summaries and category-wise visual breakdowns make it easy to spot spending patterns over time.
+Khata runs entirely in the browser, with no login or backend server — all data stays on the user's own device, ensuring complete privacy.
+This is completely AI coded and generated.
